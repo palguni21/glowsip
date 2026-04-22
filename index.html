@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlowSip – Hydration, Reinvented.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --mint:        #c9f0e0;
+      --mint-deep:   #6edcb4;
+      --lavender:    #ddd6f3;
+      --lavender-deep:#a78bfa;
+      --sky:         #bfe9ff;
+      --sky-deep:    #60c8f5;
+      --blush:       #fde8f0;
+      --blush-deep:  #f9a8d4;
+      --cream:       #fdfcfa;
+      --white:       #ffffff;
+      --dark:        #1a1625;
+      --dark-2:      #2e2840;
+      --text:        #3d3555;
+      --text-soft:   #7a7096;
+      --card-bg:     rgba(255,255,255,0.72);
+      --card-border: rgba(255,255,255,0.9);
+      --shadow:      0 8px 40px rgba(120,100,180,0.10);
+      --shadow-lg:   0 24px 80px rgba(120,100,180,0.18);
+      --grad-hero:   linear-gradient(135deg,#e8f9f2 0%,#eee9fb 40%,#dff2fe 100%);
+      --grad-btn:    linear-gradient(135deg,#6edcb4,#60c8f5,#a78bfa);
+      --grad-btn-2:  linear-gradient(135deg,#f9a8d4,#a78bfa,#60c8f5);
+      --grad-card:   linear-gradient(145deg,rgba(255,255,255,0.9),rgba(255,255,255,0.5));
+      --radius:      20px;
+      --radius-lg:   32px;
+      --nav-h:       72px;
+      --transition:  0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    [data-theme="dark"] {
+      --cream:       #110e1c;
+      --white:       #1e1930;
+      --card-bg:     rgba(30,25,48,0.85);
+      --card-border: rgba(80,60,120,0.4);
+      --text:        #e8e2ff;
+      --text-soft:   #9d94c0;
+      --shadow:      0 8px 40px rgba(0,0,0,0.35);
+      --shadow-lg:   0 24px 80px rgba(0,0,0,0.5);
+      --grad-hero:   linear-gradient(135deg,#0e1e17 0%,#160e2b 40%,#091624 100%);
+      --grad-card:   linear-gradient(145deg,rgba(40,30,65,0.9),rgba(25,20,45,0.6));
+    }
+
+    /* ── RESET ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+      transition: background var(--transition), color var(--transition);
+    }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    button { cursor: pointer; border: none; background: none; font: inherit; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--cream); }
+    ::-webkit-scrollbar-thumb { background: var(--lavender-deep); border-radius: 99px; }
+
+    /* ── BUBBLES CANVAS ── */
+    #bubbles-canvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      opacity: 0.45;
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-h);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 clamp(1.5rem,5vw,4rem);
+      transition: background var(--transition), box-shadow var(--transition);
+    }
+    .navbar.scrolled {
+      background: rgba(253,252,250,0.85);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 1px 0 rgba(120,100,180,0.1), var(--shadow);
+    }
+    [data-theme="dark"] .navbar.scrolled {
+      background: rgba(17,14,28,0.88);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 700;
+      background: var(--grad-btn); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.03em;
+    }
+    .nav-links {
+      display: flex; gap: 2.2rem; align-items: center;
+    }
+    .nav-links a {
+      font-size: 0.9rem; font-weight: 500; color: var(--text-soft);
+      transition: color var(--transition);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-right { display: flex; gap: 1rem; align-items: center; }
+    .nav-cta {
+      padding: 0.55rem 1.4rem;
+      background: var(--grad-btn);
+      color: #fff !important;
+      border-radius: 99px;
+      font-size: 0.88rem; font-weight: 600;
+      box-shadow: 0 4px 20px rgba(96,200,245,0.35);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(96,200,245,0.45); }
+    .theme-toggle {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      backdrop-filter: blur(10px);
+      transition: transform var(--transition);
+      box-shadow: var(--shadow);
+    }
+    .theme-toggle:hover { transform: scale(1.1) rotate(20deg); }
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      width: 28px; padding: 4px 0;
+    }
+    .hamburger span {
+      display: block; height: 2px; border-radius: 2px;
+      background: var(--text); transition: var(--transition);
+    }
+
+    /* ── MOBILE NAV ── */
+    .mobile-nav {
+      position: fixed; top: var(--nav-h); left: 0; right: 0;
+      background: var(--card-bg); backdrop-filter: blur(20px);
+      padding: 1.5rem 2rem 2rem;
+      display: flex; flex-direction: column; gap: 1.2rem;
+      border-bottom: 1px solid var(--card-border);
+      transform: translateY(-110%);
+      transition: transform var(--transition);
+      z-index: 99;
+    }
+    .mobile-nav.open { transform: translateY(0); }
+    .mobile-nav a { font-size: 1.05rem; font-weight: 500; color: var(--text); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100svh;
+      display: flex; align-items: center;
+      background: var(--grad-hero);
+      position: relative; overflow: hidden;
+      padding: calc(var(--nav-h) + 3rem) clamp(1.5rem,5vw,4rem) 4rem;
+      z-index: 1;
+    }
+    .hero-inner {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+      width: 100%; max-width: 1200px; margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 99px; padding: 0.4rem 1rem;
+      font-size: 0.8rem; font-weight: 600; color: var(--lavender-deep);
+      backdrop-filter: blur(10px);
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    .hero-badge::before { content: '✦'; }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 6vw, 5.5rem);
+      font-weight: 900; line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 span {
+      background: var(--grad-btn); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero p {
+      font-size: clamp(1rem,1.8vw,1.2rem); line-height: 1.75;
+      color: var(--text-soft); max-width: 480px; margin-bottom: 2.5rem;
+    }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      padding: 0.9rem 2.2rem;
+      background: var(--grad-btn);
+      color: #fff; border-radius: 99px;
+      font-weight: 600; font-size: 1rem;
+      box-shadow: 0 6px 30px rgba(110,220,180,0.4);
+      position: relative; overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition);
+      background-size: 200%;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg,rgba(255,255,255,0.2),transparent);
+      opacity: 0; transition: opacity var(--transition);
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(110,220,180,0.5); }
+    .btn-primary:hover::after { opacity: 1; }
+    .btn-secondary {
+      padding: 0.9rem 2.2rem;
+      background: var(--card-bg); border: 1.5px solid var(--card-border);
+      border-radius: 99px;
+      font-weight: 600; font-size: 1rem; color: var(--text);
+      backdrop-filter: blur(10px); box-shadow: var(--shadow);
+      transition: transform var(--transition), box-shadow var(--transition);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-secondary::before { content: '▶'; font-size: 0.7rem; }
+    .btn-secondary:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+
+    /* hero bottle */
+    .hero-visual {
+      display: flex; justify-content: center; align-items: center;
+      position: relative;
+    }
+    .bottle-glow {
+      position: absolute;
+      width: 320px; height: 320px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(110,220,180,0.4) 0%, rgba(96,200,245,0.25) 40%, transparent 70%);
+      filter: blur(40px);
+      animation: glowPulse 4s ease-in-out infinite;
+    }
+    @keyframes glowPulse {
+      0%,100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+    .bottle-wrap {
+      position: relative; z-index: 2;
+      animation: bottleFloat 6s ease-in-out infinite;
+      cursor: pointer;
+      filter: drop-shadow(0 30px 60px rgba(96,200,245,0.3));
+      transition: filter var(--transition);
+    }
+    .bottle-wrap:hover { filter: drop-shadow(0 40px 80px rgba(110,220,180,0.5)); }
+    @keyframes bottleFloat {
+      0%,100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-18px) rotate(2deg); }
+    }
+    .bottle-svg { width: clamp(200px,30vw,300px); }
+
+    /* floating tags */
+    .float-tag {
+      position: absolute; background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius); padding: 0.6rem 1rem;
+      font-size: 0.8rem; font-weight: 600;
+      backdrop-filter: blur(12px); box-shadow: var(--shadow);
+      white-space: nowrap; z-index: 3;
+      animation: tagFloat 5s ease-in-out infinite;
+    }
+    .float-tag:nth-child(1) { top: 10%; left: -10%; animation-delay: 0s; }
+    .float-tag:nth-child(2) { top: 55%; right: -8%; animation-delay: 1.5s; }
+    .float-tag:nth-child(3) { bottom: 8%; left: 0%; animation-delay: 3s; }
+    @keyframes tagFloat {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* ── SECTION WRAPPER ── */
+    section { position: relative; z-index: 1; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 clamp(1.5rem,5vw,4rem); }
+    .section-pad { padding: 6rem 0; }
+    .section-label {
+      display: inline-block;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--mint-deep);
+      margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem,4vw,3rem); font-weight: 800;
+      line-height: 1.15; letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      font-size: 1.05rem; color: var(--text-soft); line-height: 1.7;
+      max-width: 520px;
+    }
+    .text-center { text-align: center; }
+    .text-center .section-sub { margin: 0 auto; }
+
+    /* ── FEATURES ── */
+    .features-bg {
+      background: linear-gradient(180deg, var(--cream) 0%, rgba(221,214,243,0.15) 50%, var(--cream) 100%);
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem; margin-top: 3.5rem;
+    }
+    .feat-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 2rem;
+      backdrop-filter: blur(16px); box-shadow: var(--shadow);
+      transition: transform var(--transition), box-shadow var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .feat-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: var(--grad-card); opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .feat-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+    .feat-card:hover::before { opacity: 1; }
+    .feat-icon {
+      width: 56px; height: 56px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; margin-bottom: 1.2rem;
+      position: relative;
+    }
+    .feat-icon.mint { background: linear-gradient(135deg,#c9f0e0,#6edcb4); }
+    .feat-icon.lav  { background: linear-gradient(135deg,#ddd6f3,#a78bfa); }
+    .feat-icon.sky  { background: linear-gradient(135deg,#bfe9ff,#60c8f5); }
+    .feat-icon.blush{ background: linear-gradient(135deg,#fde8f0,#f9a8d4); }
+    .feat-icon.gold { background: linear-gradient(135deg,#fef3c7,#fbbf24); }
+    .feat-icon.green{ background: linear-gradient(135deg,#d1fae5,#34d399); }
+    .feat-card h3 { font-family:'Playfair Display',serif; font-size:1.25rem; margin-bottom:0.6rem; }
+    .feat-card p  { font-size:0.95rem; color:var(--text-soft); line-height:1.65; }
+
+    /* ── WHY CHOOSE ── */
+    .why-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: center; margin-top: 1rem;
+    }
+    .why-items { display: flex; flex-direction: column; gap: 2rem; }
+    .why-item {
+      display: flex; gap: 1.2rem; align-items: flex-start;
+      padding: 1.5rem;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius); backdrop-filter:blur(12px);
+      box-shadow: var(--shadow);
+      transition: transform var(--transition);
+    }
+    .why-item:hover { transform: translateX(8px); }
+    .why-num {
+      flex-shrink: 0; width: 44px; height: 44px;
+      background: var(--grad-btn); border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem; color: #fff;
+    }
+    .why-item h4 { font-family:'Playfair Display',serif; font-size:1.1rem; margin-bottom:0.3rem; }
+    .why-item p  { font-size:0.9rem; color:var(--text-soft); line-height:1.6; }
+    .why-visual {
+      position: relative; display: flex;
+      justify-content: center; align-items: center;
+    }
+    .why-blob {
+      width: clamp(280px,35vw,420px);
+      height: clamp(280px,35vw,420px);
+      border-radius: 40% 60% 60% 40% / 50% 50% 50% 50%;
+      background: linear-gradient(135deg,rgba(110,220,180,0.25),rgba(96,200,245,0.25),rgba(167,139,250,0.25));
+      animation: morphBlob 8s ease-in-out infinite;
+      display: flex; align-items: center; justify-content: center;
+    }
+    @keyframes morphBlob {
+      0%,100% { border-radius: 40% 60% 60% 40%/50% 50% 50% 50%; }
+      33% { border-radius: 60% 40% 30% 70%/60% 30% 70% 40%; }
+      66% { border-radius: 30% 60% 70% 40%/50% 60% 30% 60%; }
+    }
+    .why-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    }
+    .stat-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius); padding: 1.4rem;
+      text-align: center; backdrop-filter:blur(12px); box-shadow:var(--shadow);
+    }
+    .stat-card .num {
+      font-family:'Playfair Display',serif;
+      font-size: 2.2rem; font-weight: 800;
+      background: var(--grad-btn); -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .stat-card p { font-size:0.8rem; color:var(--text-soft); margin-top:0.3rem; }
+
+    /* ── HOW IT WORKS ── */
+    .how-bg { background: var(--grad-hero); }
+    .steps-wrap {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 2rem; margin-top: 3.5rem;
+      position: relative;
+    }
+    .steps-wrap::before {
+      content:'';
+      position: absolute; top: 52px; left: 16.6%; right: 16.6%;
+      height: 2px;
+      background: linear-gradient(90deg,var(--mint-deep),var(--sky-deep),var(--lavender-deep));
+      z-index: 0;
+    }
+    .step-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 2.5rem 2rem;
+      text-align: center; backdrop-filter:blur(16px);
+      box-shadow: var(--shadow); position: relative; z-index: 1;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .step-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+    .step-num {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--grad-btn);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.2rem; color: #fff;
+      margin: 0 auto 1.5rem;
+      box-shadow: 0 6px 20px rgba(96,200,245,0.4);
+    }
+    .step-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .step-card h3 { font-family:'Playfair Display',serif; font-size:1.3rem; margin-bottom:0.6rem; }
+    .step-card p  { font-size:0.93rem; color:var(--text-soft); line-height:1.65; }
+
+    /* ── TESTIMONIALS ── */
+    .reviews-grid {
+      display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+      gap: 1.5rem; margin-top: 3.5rem;
+    }
+    .review-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 2rem;
+      backdrop-filter:blur(16px); box-shadow:var(--shadow);
+      transition: transform var(--transition), box-shadow var(--transition);
+      display: flex; flex-direction: column; gap: 1.2rem;
+    }
+    .review-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+    .stars { color: #fbbf24; font-size: 1.1rem; letter-spacing: 2px; }
+    .review-card q {
+      font-family:'Playfair Display',serif;
+      font-size:1.05rem; font-style:italic; line-height:1.7;
+      color:var(--text);
+    }
+    .reviewer {
+      display: flex; align-items: center; gap: 0.9rem;
+      margin-top: auto;
+    }
+    .avatar {
+      width: 46px; height: 46px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .reviewer-info strong { font-size:0.95rem; display:block; }
+    .reviewer-info span  { font-size:0.8rem; color:var(--text-soft); }
+
+    /* ── PRICING ── */
+    .pricing-bg { background: var(--grad-hero); }
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1.5rem; margin-top: 3.5rem; align-items: start;
+    }
+    .price-card {
+      background: var(--card-bg); border: 1.5px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 2.5rem 2rem;
+      backdrop-filter:blur(16px); box-shadow:var(--shadow);
+      transition: transform var(--transition), box-shadow var(--transition);
+      position: relative; text-align: center;
+    }
+    .price-card.popular {
+      background: linear-gradient(145deg, rgba(110,220,180,0.15), rgba(96,200,245,0.15));
+      border-color: var(--mint-deep);
+      transform: scale(1.05);
+      box-shadow: var(--shadow-lg), 0 0 0 2px rgba(110,220,180,0.4);
+    }
+    .price-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+    .price-card.popular:hover { transform: scale(1.05) translateY(-8px); }
+    .popular-badge {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: var(--grad-btn); color: #fff;
+      padding: 0.3rem 1.2rem; border-radius: 99px;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+    .price-emoji { font-size: 2.5rem; margin-bottom: 1rem; }
+    .price-card h3 { font-family:'Playfair Display',serif; font-size:1.4rem; margin-bottom:0.4rem; }
+    .price-card .tagline { font-size:0.85rem; color:var(--text-soft); margin-bottom:1.5rem; }
+    .price-amount {
+      font-family:'Playfair Display',serif;
+      font-size: 3rem; font-weight: 800; line-height: 1;
+      background: var(--grad-btn); -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent; background-clip:text;
+      margin-bottom: 0.2rem;
+    }
+    .price-period { font-size:0.85rem; color:var(--text-soft); margin-bottom:1.8rem; }
+    .price-features { text-align:left; margin-bottom:2rem; }
+    .price-features li {
+      padding: 0.5rem 0; font-size:0.9rem; color:var(--text-soft);
+      border-bottom: 1px solid rgba(120,100,180,0.08);
+      display: flex; align-items:center; gap: 0.6rem;
+    }
+    .price-features li::before { content:'✓'; color:var(--mint-deep); font-weight:700; }
+    .btn-outline {
+      display: block; padding: 0.85rem;
+      border: 1.5px solid var(--card-border);
+      border-radius: 99px; font-weight:600; font-size:0.95rem;
+      transition: background var(--transition), color var(--transition), transform var(--transition);
+    }
+    .btn-outline:hover { background: var(--grad-btn); color:#fff; border-color:transparent; transform:translateY(-2px); }
+    .price-card.popular .btn-outline {
+      background: var(--grad-btn); color:#fff; border-color:transparent;
+    }
+    .price-card.popular .btn-outline:hover { box-shadow: 0 8px 30px rgba(96,200,245,0.45); }
+
+    /* ── FAQ ── */
+    .faq-wrap { max-width: 720px; margin: 3.5rem auto 0; }
+    .faq-item {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius); margin-bottom: 1rem;
+      backdrop-filter:blur(12px); box-shadow:var(--shadow); overflow:hidden;
+    }
+    .faq-q {
+      width:100%; display:flex; justify-content:space-between; align-items:center;
+      padding: 1.3rem 1.6rem; font-weight:600; font-size:1rem; color:var(--text);
+      text-align:left; gap:1rem;
+      transition: background var(--transition);
+    }
+    .faq-q:hover { background: rgba(120,100,180,0.04); }
+    .faq-icon {
+      flex-shrink:0; width:28px; height:28px; border-radius:50%;
+      background: var(--grad-btn); color:#fff;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.1rem; font-weight:300; transition:transform var(--transition);
+    }
+    .faq-item.open .faq-icon { transform:rotate(45deg); }
+    .faq-a {
+      max-height: 0; overflow:hidden;
+      transition: max-height 0.4s ease, padding 0.4s ease;
+      padding: 0 1.6rem;
+    }
+    .faq-item.open .faq-a { max-height: 200px; padding: 0 1.6rem 1.4rem; }
+    .faq-a p { font-size:0.95rem; color:var(--text-soft); line-height:1.7; }
+
+    /* ── FOOTER ── */
+    .footer {
+      background: var(--dark);
+      color: rgba(255,255,255,0.7);
+      padding: 5rem clamp(1.5rem,5vw,4rem) 2rem;
+    }
+    [data-theme="dark"] .footer { background: #0c0917; }
+    .footer-top {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 2fr;
+      gap: 3rem; padding-bottom: 3rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer-logo {
+      font-family:'Playfair Display',serif; font-size:2rem; font-weight:700;
+      background: var(--grad-btn); -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent; background-clip:text;
+      margin-bottom:0.8rem;
+    }
+    .footer-desc { font-size:0.9rem; line-height:1.7; max-width:260px; }
+    .footer-col h4 { color:#fff; font-size:0.95rem; font-weight:700; margin-bottom:1.2rem; }
+    .footer-col ul { display:flex; flex-direction:column; gap:0.7rem; }
+    .footer-col ul li a { font-size:0.9rem; transition:color var(--transition); }
+    .footer-col ul li a:hover { color:#fff; }
+    .social-row { display:flex; gap:0.8rem; margin-top:1.2rem; }
+    .social-btn {
+      width:38px; height:38px; border-radius:10px;
+      background: rgba(255,255,255,0.08);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1rem; transition:background var(--transition), transform var(--transition);
+    }
+    .social-btn:hover { background:rgba(110,220,180,0.25); transform:translateY(-3px); }
+    .newsletter-form {
+      display:flex; gap:0.5rem; margin-top:1rem;
+    }
+    .newsletter-form input {
+      flex:1; padding:0.7rem 1rem;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 99px; color:#fff;
+      font-family:inherit; font-size:0.9rem; outline:none;
+    }
+    .newsletter-form input::placeholder { color:rgba(255,255,255,0.35); }
+    .newsletter-form button {
+      padding:0.7rem 1.2rem; border-radius:99px;
+      background:var(--grad-btn); color:#fff; font-weight:600; font-size:0.85rem;
+      transition:transform var(--transition), box-shadow var(--transition);
+    }
+    .newsletter-form button:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(96,200,245,0.4); }
+    .footer-bottom {
+      display:flex; justify-content:space-between; align-items:center;
+      padding-top:2rem; font-size:0.82rem; gap:1rem; flex-wrap:wrap;
+    }
+
+    /* ── REVEAL ANIMATION ── */
+    .reveal { opacity:0; transform:translateY(40px); transition:opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width:1024px) {
+      .hero-inner { grid-template-columns:1fr; text-align:center; }
+      .hero p { margin:0 auto 2.5rem; }
+      .hero-btns { justify-content:center; }
+      .hero-visual { margin-top:2rem; order:-1; }
+      .float-tag { display:none; }
+      .why-grid { grid-template-columns:1fr; gap:3rem; }
+      .pricing-grid { grid-template-columns:1fr; max-width:420px; margin-left:auto; margin-right:auto; }
+      .price-card.popular { transform:none; }
+      .price-card.popular:hover { transform:translateY(-8px); }
+      .footer-top { grid-template-columns:1fr 1fr; }
+    }
+    @media (max-width:768px) {
+      .steps-wrap { grid-template-columns:1fr; }
+      .steps-wrap::before { display:none; }
+      .nav-links { display:none; }
+      .hamburger { display:flex; }
+      .footer-top { grid-template-columns:1fr; }
+    }
+    @media (max-width:480px) {
+      .hero h1 { font-size:2.4rem; }
+      .features-grid { grid-template-columns:1fr; }
+    }
+
+    /* ── MISC ── */
+    .gradient-text {
+      background:var(--grad-btn); -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent; background-clip:text;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bubbles-canvas"></canvas>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar" id="navbar" aria-label="Main navigation">
+  <a href="#" class="nav-logo" aria-label="GlowSip home">GlowSip</a>
+  <ul class="nav-links" role="list">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+    <a href="#pricing" class="nav-links nav-cta" style="display:none" id="navCta">Shop Now</a>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobileNav" role="dialog" aria-label="Mobile navigation">
+  <a href="#features" onclick="closeMobile()">Features</a>
+  <a href="#why"      onclick="closeMobile()">Why GlowSip</a>
+  <a href="#how"      onclick="closeMobile()">How It Works</a>
+  <a href="#pricing"  onclick="closeMobile()">Pricing</a>
+  <a href="#faq"      onclick="closeMobile()">FAQ</a>
+  <a href="#pricing"  onclick="closeMobile()" style="background:var(--grad-btn);color:#fff;border-radius:99px;padding:0.8rem 1.5rem;text-align:center;font-weight:600;">Shop Now</a>
+</div>
+
+<!-- ── HERO ── -->
+<section class="hero" id="home" aria-labelledby="hero-title">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge">New 2025 Edition</div>
+      <h1 id="hero-title">Hydration,<br /><span>Reinvented.</span></h1>
+      <p>Meet GlowSip – the smart bottle that cleans itself, reminds you to drink water, and keeps every sip perfect all day long.</p>
+      <div class="hero-btns">
+        <a href="#pricing" class="btn-primary">Shop Now</a>
+        <a href="#how" class="btn-secondary">See How It Works</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="bottle-glow"></div>
+      <div class="float-tag" style="color:var(--mint-deep);">🧬 UV Self-Cleaning</div>
+      <div class="bottle-wrap" id="bottleWrap" title="GlowSip Bottle">
+        <!-- Inline SVG bottle illustration -->
+        <svg class="bottle-svg" viewBox="0 0 200 420" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="GlowSip smart water bottle">
+          <defs>
+            <linearGradient id="bottleGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#c9f0e0"/>
+              <stop offset="40%" stop-color="#bfe9ff"/>
+              <stop offset="100%" stop-color="#ddd6f3"/>
+            </linearGradient>
+            <linearGradient id="bottleShine" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.6)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+            </linearGradient>
+            <linearGradient id="capGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#60c8f5"/>
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Cap -->
+          <rect x="72" y="10" width="56" height="18" rx="8" fill="url(#capGrad)"/>
+          <!-- Neck -->
+          <path d="M78 28 Q72 45 65 65 L135 65 Q128 45 122 28 Z" fill="url(#bottleGrad)"/>
+          <!-- Body -->
+          <rect x="45" y="65" width="110" height="290" rx="28" fill="url(#bottleGrad)"/>
+          <!-- Shine -->
+          <rect x="45" y="65" width="38" height="290" rx="28" fill="url(#bottleShine)" opacity="0.7"/>
+          <!-- LED ring glow -->
+          <ellipse cx="100" cy="220" rx="55" ry="6" fill="rgba(110,220,180,0.4)" filter="url(#glow)"/>
+          <ellipse cx="100" cy="220" rx="55" ry="3" fill="rgba(96,200,245,0.6)"/>
+          <!-- Water level -->
+          <clipPath id="bodyClip"><rect x="45" y="65" width="110" height="290" rx="28"/></clipPath>
+          <rect x="45" y="195" width="110" height="160" fill="rgba(96,200,245,0.18)" clip-path="url(#bodyClip)"/>
+          <!-- Wave -->
+          <path d="M45 195 Q67 183 100 195 Q133 207 155 195" stroke="rgba(96,200,245,0.5)" stroke-width="2" fill="none" clip-path="url(#bodyClip)">
+            <animateTransform attributeName="transform" type="translate" from="-30 0" to="30 0" dur="3s" repeatCount="indefinite" additive="sum"/>
+          </path>
+          <!-- Screen display -->
+          <rect x="68" y="100" width="64" height="42" rx="8" fill="rgba(30,20,60,0.12)"/>
+          <text x="100" y="120" text-anchor="middle" font-family="monospace" font-size="9" fill="rgba(110,220,180,0.9)" font-weight="bold">72%</text>
+          <text x="100" y="133" text-anchor="middle" font-family="monospace" font-size="7" fill="rgba(96,200,245,0.7)">1.5L Today</text>
+          <!-- Dots decoration -->
+          <circle cx="100" cy="330" r="5" fill="rgba(167,139,250,0.5)"/>
+          <circle cx="87" cy="330" r="3.5" fill="rgba(96,200,245,0.4)"/>
+          <circle cx="113" cy="330" r="3.5" fill="rgba(110,220,180,0.4)"/>
+          <!-- Bottom -->
+          <ellipse cx="100" cy="354" rx="54" ry="10" fill="rgba(120,100,180,0.12)"/>
+        </svg>
+      </div>
+      <div class="float-tag" style="color:var(--sky-deep);">🌡️ 24hr Temp Control</div>
+      <div class="float-tag" style="color:var(--lavender-deep);">📱 App Connected</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section class="features-bg section-pad" id="features" aria-labelledby="feat-title">
+  <div class="container">
+    <div class="text-center reveal">
+      <span class="section-label">What's Inside</span>
+      <h2 class="section-title" id="feat-title">Engineered for <span class="gradient-text">modern living</span></h2>
+      <p class="section-sub">Six breakthrough features packed into one beautifully designed bottle.</p>
+    </div>
+    <div class="features-grid">
+      <article class="feat-card reveal" tabindex="0">
+        <div class="feat-icon mint" aria-hidden="true">🔬</div>
+        <h3>Self-Cleaning UV Tech</h3>
+        <p>Patented UV-C LED technology kills 99.9% of bacteria and viruses in just 60 seconds. Stay safe, effortlessly.</p>
+      </article>
+      <article class="feat-card reveal" tabindex="0">
+        <div class="feat-icon lav" aria-hidden="true">💧</div>
+        <h3>Smart Hydration Reminders</h3>
+        <p>Personalised nudges based on your activity, climate, and goals. Never forget to drink water again.</p>
+      </article>
+      <article class="feat-card reveal" tabindex="0">
+        <div class="feat-icon sky" aria-hidden="true">🌡️</div>
+        <h3>Temperature Control</h3>
+        <p>Dual-wall vacuum insulation keeps drinks cold for 24hrs and hot for 12hrs. Perfect every sip, all day.</p>
+      </article>
+      <article class="feat-card reveal" tabindex="0">
+        <div class="feat-icon green" aria-hidden="true">🌱</div>
+        <h3>Eco-Friendly & Reusable</h3>
+        <p>Medical-grade stainless steel. BPA-free. Saves over 1,000 plastic bottles per year per user.</p>
+      </article>
+      <article class="feat-card reveal" tabindex="0">
+        <div class="feat-icon blush" aria-hidden="true">📱</div>
+        <h3>Mobile App Sync</h3>
+        <p>Connect via Bluetooth to the GlowSip app for detailed hydration analytics, reminders, and sleep tracking.</p>
+      </article>
+      <article class="feat-card reveal" tabindex="0">
+        <div class="feat-icon gold" aria-hidden="true">⚡</div>
+        <h3>Long Battery Life</h3>
+        <p>30-day battery on a single charge via USB-C. The display dims automatically to extend life further.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHY CHOOSE ── -->
+<section class="section-pad" id="why" aria-labelledby="why-title">
+  <div class="container">
+    <div class="why-grid">
+      <div class="why-left">
+        <span class="section-label reveal">Why GlowSip</span>
+        <h2 class="section-title reveal" id="why-title">Built around <span class="gradient-text">your life</span></h2>
+        <p class="section-sub reveal" style="margin-bottom:2.5rem;">GlowSip isn't just a water bottle. It's a wellness companion designed to look great, last long, and help you feel your best.</p>
+        <div class="why-items">
+          <div class="why-item reveal">
+            <div class="why-num" aria-hidden="true">01</div>
+            <div><h4>Stay Healthier</h4><p>Real-time hydration tracking synced to your fitness goals and daily activity levels.</p></div>
+          </div>
+          <div class="why-item reveal">
+            <div class="why-num" aria-hidden="true">02</div>
+            <div><h4>Save Money & Reduce Waste</h4><p>Replace thousands of plastic bottles. GlowSip pays for itself in under 3 months.</p></div>
+          </div>
+          <div class="why-item reveal">
+            <div class="why-num" aria-hidden="true">03</div>
+            <div><h4>Stylish for Every Occasion</h4><p>Minimal, premium aesthetics that look as good at the gym as they do in the boardroom.</p></div>
+          </div>
+          <div class="why-item reveal">
+            <div class="why-num" aria-hidden="true">04</div>
+            <div><h4>Perfect for Anywhere</h4><p>Gym, office, hiking trail, or airport – GlowSip is your go-everywhere hydration partner.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="why-visual reveal">
+        <div class="why-blob">
+          <div class="why-stats">
+            <div class="stat-card">
+              <div class="num">99.9%</div>
+              <p>Bacteria eliminated by UV-C</p>
+            </div>
+            <div class="stat-card">
+              <div class="num">30d</div>
+              <p>Battery life per charge</p>
+            </div>
+            <div class="stat-card">
+              <div class="num">1000+</div>
+              <p>Plastic bottles saved yearly</p>
+            </div>
+            <div class="stat-card">
+              <div class="num">24h</div>
+              <p>Cold drink insulation</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section class="how-bg section-pad" id="how" aria-labelledby="how-title">
+  <div class="container">
+    <div class="text-center reveal">
+      <span class="section-label">Simple Process</span>
+      <h2 class="section-title" id="how-title">How It <span class="gradient-text">Works</span></h2>
+      <p class="section-sub">Three steps to the perfect hydration routine – every single day.</p>
+    </div>
+    <div class="steps-wrap">
+      <article class="step-card reveal" tabindex="0">
+        <div class="step-num" aria-hidden="true">1</div>
+        <div class="step-icon" aria-hidden="true">🫙</div>
+        <h3>Fill Your Bottle</h3>
+        <p>Fill with water, coffee, juice, or any beverage. GlowSip handles hot and cold drinks up to 95°C.</p>
+      </article>
+      <article class="step-card reveal" tabindex="0">
+        <div class="step-num" aria-hidden="true">2</div>
+        <div class="step-icon" aria-hidden="true">📲</div>
+        <h3>Connect to the App</h3>
+        <p>Pair via Bluetooth in seconds. Set your daily goals, reminders, and sleep schedule in the GlowSip app.</p>
+      </article>
+      <article class="step-card reveal" tabindex="0">
+        <div class="step-num" aria-hidden="true">3</div>
+        <div class="step-icon" aria-hidden="true">✨</div>
+        <h3>Stay Refreshed All Day</h3>
+        <p>GlowSip tracks intake, cleans itself every 4 hours, and glows gently when it's time to drink.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section class="section-pad" id="testimonials" aria-labelledby="reviews-title">
+  <div class="container">
+    <div class="text-center reveal">
+      <span class="section-label">Customer Love</span>
+      <h2 class="section-title" id="reviews-title">Real sips, <span class="gradient-text">real results</span></h2>
+      <p class="section-sub">Thousands of happy hydration enthusiasts worldwide.</p>
+    </div>
+    <div class="reviews-grid">
+      <article class="review-card reveal" tabindex="0">
+        <div class="stars" aria-label="5 stars">★★★★★</div>
+        <q>I used to drink barely 1 litre a day. After one week with GlowSip, I'm consistently hitting 2.5L. The gentle glow reminder is genius – it never feels nagging.</q>
+        <div class="reviewer">
+          <div class="avatar" style="background:linear-gradient(135deg,#6edcb4,#60c8f5);" aria-hidden="true">SK</div>
+          <div class="reviewer-info">
+            <strong>Sara Kim</strong>
+            <span>Yoga instructor, Seoul</span>
+          </div>
+        </div>
+      </article>
+      <article class="review-card reveal" tabindex="0">
+        <div class="stars" aria-label="5 stars">★★★★★</div>
+        <q>The UV self-cleaning feature alone is worth every penny. I travel constantly – knowing my bottle is bacteria-free without soap and water is a complete game changer for my routine.</q>
+        <div class="reviewer">
+          <div class="avatar" style="background:linear-gradient(135deg,#a78bfa,#f9a8d4);" aria-hidden="true">MR</div>
+          <div class="reviewer-info">
+            <strong>Marcus Reid</strong>
+            <span>Business traveller, London</span>
+          </div>
+        </div>
+      </article>
+      <article class="review-card reveal" tabindex="0">
+        <div class="stars" aria-label="5 stars">★★★★★</div>
+        <q>Gorgeous design, incredible insulation, and the app analytics are surprisingly addictive. It's like the Oura Ring but for hydration. My whole team ordered one after they saw mine.</q>
+        <div class="reviewer">
+          <div class="avatar" style="background:linear-gradient(135deg,#fbbf24,#f9a8d4);" aria-hidden="true">AN</div>
+          <div class="reviewer-info">
+            <strong>Aisha Nkrumah</strong>
+            <span>Product designer, Lagos</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRICING ── -->
+<section class="pricing-bg section-pad" id="pricing" aria-labelledby="pricing-title">
+  <div class="container">
+    <div class="text-center reveal">
+      <span class="section-label">Choose Yours</span>
+      <h2 class="section-title" id="pricing-title">Pick the perfect <span class="gradient-text">GlowSip</span></h2>
+      <p class="section-sub">Every variant comes with the app, UV cleaning, and a lifetime warranty.</p>
+    </div>
+    <div class="pricing-grid">
+      <!-- Mini -->
+      <article class="price-card reveal" tabindex="0">
+        <div class="price-emoji" aria-hidden="true">💧</div>
+        <h3>GlowSip Mini</h3>
+        <p class="tagline">350ml • Compact & lightweight</p>
+        <div class="price-amount">$69</div>
+        <p class="price-period">one-time purchase</p>
+        <ul class="price-features" aria-label="Mini features">
+          <li>UV Self-Cleaning</li>
+          <li>Hydration Reminders</li>
+          <li>12hr Cold / 8hr Hot</li>
+          <li>App Sync (Bluetooth)</li>
+          <li>20-day Battery</li>
+        </ul>
+        <a href="#" class="btn-outline">Buy Mini</a>
+      </article>
+      <!-- Standard (popular) -->
+      <article class="price-card popular reveal" tabindex="0" aria-label="Most popular">
+        <div class="popular-badge">⭐ Most Popular</div>
+        <div class="price-emoji" aria-hidden="true">🌊</div>
+        <h3>GlowSip Standard</h3>
+        <p class="tagline">600ml • The everyday essential</p>
+        <div class="price-amount">$99</div>
+        <p class="price-period">one-time purchase</p>
+        <ul class="price-features" aria-label="Standard features">
+          <li>UV Self-Cleaning</li>
+          <li>Smart Hydration AI</li>
+          <li>24hr Cold / 12hr Hot</li>
+          <li>App Sync + Sleep Tracking</li>
+          <li>30-day Battery</li>
+          <li>Glow Reminder LED ring</li>
+        </ul>
+        <a href="#" class="btn-outline">Buy Standard</a>
+      </article>
+      <!-- Pro -->
+      <article class="price-card reveal" tabindex="0">
+        <div class="price-emoji" aria-hidden="true">🚀</div>
+        <h3>GlowSip Pro</h3>
+        <p class="tagline">900ml • For the serious hydrator</p>
+        <div class="price-amount">$149</div>
+        <p class="price-period">one-time purchase</p>
+        <ul class="price-features" aria-label="Pro features">
+          <li>UV Self-Cleaning (auto)</li>
+          <li>Advanced Hydration Coach</li>
+          <li>36hr Cold / 18hr Hot</li>
+          <li>Full App Suite + Integrations</li>
+          <li>45-day Battery</li>
+          <li>Colour-changing display</li>
+          <li>Personalisable engraving</li>
+        </ul>
+        <a href="#" class="btn-outline">Buy Pro</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ── -->
+<section class="section-pad" id="faq" aria-labelledby="faq-title">
+  <div class="container">
+    <div class="text-center reveal">
+      <span class="section-label">Got Questions?</span>
+      <h2 class="section-title" id="faq-title">Frequently asked <span class="gradient-text">questions</span></h2>
+    </div>
+    <div class="faq-wrap" role="list">
+
+      <div class="faq-item reveal" role="listitem">
+        <button class="faq-q" aria-expanded="false" aria-controls="faq-a1">
+          How does the self-cleaning technology work?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-a" id="faq-a1" role="region">
+          <p>GlowSip uses built-in UV-C LED lights positioned at the cap. When activated – either manually or on a 4-hour auto-cycle – the UV-C light runs for 60 seconds, eliminating 99.9% of bacteria and viruses inside the bottle and on the lid. No chemicals, no scrubbing needed.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal" role="listitem">
+        <button class="faq-q" aria-expanded="false" aria-controls="faq-a2">
+          How long does the battery last on a single charge?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-a" id="faq-a2" role="region">
+          <p>The Standard model lasts up to 30 days on a single USB-C charge with normal use (Bluetooth on, auto-clean every 4 hours, LED reminders active). The Mini lasts 20 days and the Pro up to 45 days. Charging from empty to full takes just 90 minutes.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal" role="listitem">
+        <button class="faq-q" aria-expanded="false" aria-controls="faq-a3">
+          Is GlowSip safe for hot drinks like coffee or tea?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-a" id="faq-a3" role="region">
+          <p>Absolutely. GlowSip handles beverages up to 95°C. The exterior stays cool-to-the-touch thanks to double-wall vacuum insulation. The UV-C cleaning feature is temporarily disabled for liquids above 60°C as a safety measure, and re-activates automatically when the temperature drops.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal" role="listitem">
+        <button class="faq-q" aria-expanded="false" aria-controls="faq-a4">
+          Does GlowSip work without the app?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-a" id="faq-a4" role="region">
+          <p>Yes! GlowSip works perfectly as a standalone smart bottle. Without the app you still get UV self-cleaning on schedule, LED hydration reminders based on a default 8-glass-per-day goal, temperature display, and insulation. The app simply unlocks personalised goals, detailed analytics, and deeper integrations.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal" role="listitem">
+        <button class="faq-q" aria-expanded="false" aria-controls="faq-a5">
+          What is GlowSip made from? Is it dishwasher safe?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-a" id="faq-a5" role="region">
+          <p>The body is 18/8 medical-grade stainless steel, BPA-free and food-safe. The lid contains the electronics and should be hand-washed. The body itself is top-rack dishwasher safe. All materials are certified by FDA and EU food contact regulations.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer class="footer" aria-label="Site footer">
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">GlowSip</div>
+      <p class="footer-desc">The world's most intelligent hydration companion. Drink smarter. Live better.</p>
+      <div class="social-row" aria-label="Social media links">
+        <a href="#" class="social-btn" aria-label="Instagram">📸</a>
+        <a href="#" class="social-btn" aria-label="Twitter">🐦</a>
+        <a href="#" class="social-btn" aria-label="TikTok">🎵</a>
+        <a href="#" class="social-btn" aria-label="YouTube">▶️</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How It Works</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press Kit</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Stay in the loop</h4>
+      <p style="font-size:0.88rem;margin-bottom:0.8rem;">Get launch updates, hydration tips, and exclusive early-access offers.</p>
+      <form class="newsletter-form" onsubmit="handleNewsletter(event)" aria-label="Newsletter signup">
+        <input type="email" placeholder="your@email.com" required aria-label="Email address"/>
+        <button type="submit">Join</button>
+      </form>
+      <p id="nl-thanks" style="display:none;font-size:0.85rem;color:var(--mint-deep);margin-top:0.5rem;">🎉 You're in! Welcome to the GlowSip family.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 GlowSip Technologies Inc. All rights reserved.</span>
+    <span>
+      <a href="#" style="margin-right:1.5rem;transition:color 0.2s" onmouseover="this.style.color='#fff'" onmouseout="this.style.color=''">Privacy Policy</a>
+      <a href="#" style="transition:color 0.2s" onmouseover="this.style.color='#fff'" onmouseout="this.style.color=''">Terms of Service</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+/* ── BUBBLES ── */
+(function(){
+  const canvas = document.getElementById('bubbles-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, bubbles = [];
+  const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function makeBubble(){
+    return {
+      x: Math.random()*W,
+      y: H + 30,
+      r: 4 + Math.random()*18,
+      speed: 0.4 + Math.random()*0.8,
+      drift: (Math.random()-0.5)*0.5,
+      opacity: 0.08 + Math.random()*0.18,
+      hue: [160,200,270][Math.floor(Math.random()*3)]
+    };
+  }
+
+  function init(){
+    resize();
+    bubbles = Array.from({length:25}, ()=>{
+      const b = makeBubble();
+      b.y = Math.random()*H;
+      return b;
+    });
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const dark = isDark();
+    bubbles.forEach(b=>{
+      ctx.beginPath();
+      const grad = ctx.createRadialGradient(b.x-b.r*0.3, b.y-b.r*0.3, 0, b.x, b.y, b.r);
+      const alpha = dark ? b.opacity*0.7 : b.opacity;
+      grad.addColorStop(0, `hsla(${b.hue},70%,75%,${alpha*1.5})`);
+      grad.addColorStop(0.7, `hsla(${b.hue},60%,65%,${alpha})`);
+      grad.addColorStop(1, `hsla(${b.hue},50%,55%,0)`);
+      ctx.fillStyle = grad;
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+      ctx.fill();
+      // highlight
+      ctx.beginPath();
+      ctx.arc(b.x-b.r*0.3, b.y-b.r*0.3, b.r*0.25, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(255,255,255,${alpha*0.8})`;
+      ctx.fill();
+      b.y -= b.speed; b.x += b.drift;
+      if(b.y < -b.r*2) Object.assign(b, makeBubble());
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize);
+  init(); draw();
+})();
+
+/* ── NAVBAR SCROLL ── */
+const navbar = document.getElementById('navbar');
+const navCta  = document.getElementById('navCta');
+window.addEventListener('scroll', ()=>{
+  if(window.scrollY > 60){
+    navbar.classList.add('scrolled');
+    navCta.style.display = 'inline-flex';
+  } else {
+    navbar.classList.remove('scrolled');
+    navCta.style.display = 'none';
+  }
+}, {passive:true});
+
+/* ── THEME TOGGLE ── */
+const toggle = document.getElementById('themeToggle');
+let dark = false;
+toggle.addEventListener('click', ()=>{
+  dark = !dark;
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  toggle.textContent = dark ? '☀️' : '🌙';
+});
+
+/* ── HAMBURGER ── */
+const ham = document.getElementById('hamburger');
+const mobileNav = document.getElementById('mobileNav');
+ham.addEventListener('click', ()=>{
+  const open = mobileNav.classList.toggle('open');
+  ham.setAttribute('aria-expanded', open);
+});
+function closeMobile(){ mobileNav.classList.remove('open'); ham.setAttribute('aria-expanded','false'); }
+
+/* ── SCROLL REVEAL ── */
+const reveals = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver((entries)=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      e.target.style.transitionDelay = (i % 6)*0.07 + 's';
+      e.target.classList.add('visible');
+      revealObs.unobserve(e.target);
+    }
+  });
+}, {threshold:0.12});
+reveals.forEach(r => revealObs.observe(r));
+
+/* ── FAQ ACCORDION ── */
+document.querySelectorAll('.faq-q').forEach(btn => {
+  btn.addEventListener('click', ()=>{
+    const item = btn.closest('.faq-item');
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i=>{
+      i.classList.remove('open');
+      i.querySelector('.faq-q').setAttribute('aria-expanded','false');
+    });
+    if(!wasOpen){
+      item.classList.add('open');
+      btn.setAttribute('aria-expanded','true');
+    }
+  });
+});
+
+/* ── BOTTLE TILT ── */
+const bottleWrap = document.getElementById('bottleWrap');
+if(bottleWrap){
+  bottleWrap.addEventListener('mousemove', e=>{
+    const rect = bottleWrap.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top  + rect.height/2;
+    const rx = (e.clientY - cy)/20;
+    const ry = (e.clientX - cx)/20;
+    bottleWrap.style.transform = `perspective(600px) rotateX(${-rx}deg) rotateY(${ry}deg)`;
+  });
+  bottleWrap.addEventListener('mouseleave', ()=>{
+    bottleWrap.style.transform = '';
+  });
+}
+
+/* ── NEWSLETTER ── */
+function handleNewsletter(e){
+  e.preventDefault();
+  document.getElementById('nl-thanks').style.display = 'block';
+  e.target.reset();
+}
+
+/* ── SMOOTH SCROLL FOR ALL ANCHORS ── */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', e=>{
+    const target = document.querySelector(a.getAttribute('href'));
+    if(target){ e.preventDefault(); target.scrollIntoView({behavior:'smooth'}); }
+  });
+});
+</script>
+</body>
+</html>
